@@ -6,7 +6,13 @@ plugins {
 
 android {
     namespace = "com.gooseco.myliftsquad"
-    compileSdk = 37
+    // Current Compose releases need API 37.1 or later to compile against.
+    // targetSdk (runtime behaviour) stays at 36.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.gooseco.myliftsquad"
