@@ -4,12 +4,22 @@ The workflow in `.github/workflows/play-release.yml` builds a signed release
 bundle (AAB) and APK, then uploads the bundle to Google Play. You set it up
 once, then every release is a button press.
 
+## Signed bundle only (no Play upload)
+
+Open **Actions > Release to Google Play > Run workflow**, leave
+**destination** on `signed bundle only`, and run it on `main`. When it's
+green, download the signed AAB and APK from the run's **Artifacts** section
+and upload them in Play Console yourself. This needs only the four
+`ANDROID_*` secrets (plus the AdMob ones where listed below), not
+`PLAY_SERVICE_ACCOUNT_JSON`.
+
 ## Releasing (every time)
 
 1. Bump `versionCode` (and `versionName`) in `android/app/build.gradle*`,
    commit and push. Google Play rejects a `versionCode` it has already seen.
 2. On GitHub, open **Actions > Release to Google Play > Run workflow**.
-3. Pick the branch (normally `main`), the track, and the status:
+3. Set **destination** to `google play`, then pick the branch (normally
+   `main`), the track, and the status:
    - **track**: `internal` (just you and your testers), `alpha`, `beta`,
      or `production`.
    - **status**: `completed` rolls the release out straight away; `draft`
