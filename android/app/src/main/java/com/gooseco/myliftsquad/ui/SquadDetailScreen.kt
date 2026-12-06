@@ -158,7 +158,7 @@ fun SquadDetailScreen(
                         Box {
                             IconButton(onClick = { showSortMenu = true }) {
                                 Icon(
-                                    imageVector = Icons.Default.Sort,
+                                    imageVector = Icons.AutoMirrored.Filled.Sort,
                                     contentDescription = "Sort athletes",
                                     tint = MaterialTheme.colorScheme.onPrimary
                                 )
