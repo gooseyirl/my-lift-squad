@@ -23,8 +23,8 @@ abstract class AppDatabase : RoomDatabase() {
         private var INSTANCE: AppDatabase? = null
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
                     """
                     CREATE TABLE IF NOT EXISTS `competition_entries` (
                         `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -47,42 +47,42 @@ abstract class AppDatabase : RoomDatabase() {
                     )
                     """.trimIndent()
                 )
-                database.execSQL(
+                db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_competition_entries_athleteSlug` ON `competition_entries` (`athleteSlug`)"
                 )
             }
         }
 
         private val MIGRATION_2_3 = object : Migration(2, 3) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
                     "ALTER TABLE athletes ADD COLUMN isFavourite INTEGER NOT NULL DEFAULT 0"
                 )
             }
         }
 
         private val MIGRATION_3_4 = object : Migration(3, 4) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
                     "ALTER TABLE squads ADD COLUMN isSystem INTEGER NOT NULL DEFAULT 0"
                 )
-                database.execSQL(
+                db.execSQL(
                     "INSERT INTO squads (name, isSystem) VALUES ('__system_favourites__', 1)"
                 )
             }
         }
 
         private val MIGRATION_4_5 = object : Migration(4, 5) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("ALTER TABLE competition_entries ADD COLUMN glPoints REAL")
-                database.execSQL("ALTER TABLE athletes ADD COLUMN bestGlPoints REAL")
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE competition_entries ADD COLUMN glPoints REAL")
+                db.execSQL("ALTER TABLE athletes ADD COLUMN bestGlPoints REAL")
             }
         }
 
         private val MIGRATION_5_6 = object : Migration(5, 6) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("ALTER TABLE athletes ADD COLUMN bestDots REAL")
-                database.execSQL("ALTER TABLE athletes ADD COLUMN dataSource TEXT")
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE athletes ADD COLUMN bestDots REAL")
+                db.execSQL("ALTER TABLE athletes ADD COLUMN dataSource TEXT")
             }
         }
 
