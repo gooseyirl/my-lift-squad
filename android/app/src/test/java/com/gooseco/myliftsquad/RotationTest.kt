@@ -1,7 +1,10 @@
 package com.gooseco.myliftsquad
 
 import android.os.Looper
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.mlkit.common.sdkinternal.MlKitContext
+import org.junit.Before
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Test
@@ -15,6 +18,13 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp-port")
 class RotationTest {
+
+    @Before
+    fun setUp() {
+        // On a device ML Kit (the share-code scanner) starts from a content
+        // provider at app launch; Robolectric doesn't run those.
+        MlKitContext.initializeIfNeeded(ApplicationProvider.getApplicationContext())
+    }
 
     @Test
     fun rotation_doesNotRecreateTheActivity() {
