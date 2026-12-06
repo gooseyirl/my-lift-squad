@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.gooseco.myliftsquad"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.gooseco.myliftsquad"
