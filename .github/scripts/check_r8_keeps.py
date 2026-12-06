@@ -53,10 +53,14 @@ def parse_seeds(path):
 
 
 def parse_usage(path):
-    """Returns {class: set(removed field names)}; a class with no members listed was removed whole."""
-    removed = {}
+    """Returns ({class: set(removed field names)}, set of classes removed whole).
+
+    A class line with indented members under it means only those members were
+    removed; a class line with nothing under it means the whole class was.
+    """
+    fields, has_members = {}, set()
     if not os.path.exists(path):
-        return removed
+        return fields, set()
     current = None
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -64,10 +68,12 @@ def parse_usage(path):
                 continue
             if not line.startswith(" "):
                 current = line.strip().rstrip(":")
-                removed.setdefault(current, set())
-            elif current is not None and "(" not in line:
-                removed[current].add(line.split()[-1])
-    return removed
+                fields.setdefault(current, set())
+            elif current is not None:
+                has_members.add(current)
+                if "(" not in line:
+                    fields[current].add(line.split()[-1])
+    return fields, set(fields) - has_members
 
 
 def main():
@@ -75,7 +81,7 @@ def main():
     folder = os.path.dirname(mapping_path)
     classes = parse_mapping(mapping_path)
     seed_fields, seed_classes = parse_seeds(os.path.join(folder, "seeds.txt"))
-    removed = parse_usage(os.path.join(folder, "usage.txt"))
+    removed, removed_classes = parse_usage(os.path.join(folder, "usage.txt"))
     if seed_fields is None:
         print(f"note: no seeds.txt in {folder}: {sorted(os.listdir(folder))}")
         seed_fields, seed_classes = {}, set()
@@ -84,7 +90,7 @@ def main():
     for spec in specs:
         cls, _, fields = spec.partition(":")
         info = classes.get(cls)
-        if cls in removed and not removed[cls]:
+        if cls in removed_classes:
             problems.append(f"{cls}: removed by R8")
             continue
         if info is not None and info["renamed"] != cls:
