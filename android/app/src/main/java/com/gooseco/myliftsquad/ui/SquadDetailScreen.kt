@@ -26,7 +26,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Sort
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
@@ -64,8 +64,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -113,7 +112,7 @@ fun SquadDetailScreen(
     val sortOption by viewModel.sortOption.collectAsState()
     val viewingAthlete by viewModel.viewingAthlete.collectAsState()
 
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = LocalContext.current.getSystemService(android.content.ClipboardManager::class.java)
 
     var athleteOptions by remember { mutableStateOf<Athlete?>(null) }
     var athleteToDelete by remember { mutableStateOf<Athlete?>(null) }
@@ -415,7 +414,7 @@ fun SquadDetailScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    clipboardManager.setText(AnnotatedString(code))
+                    clipboardManager.setPrimaryClip(android.content.ClipData.newPlainText("Share code", code))
                     viewModel.dismissShareCode()
                 }) {
                     Text("Copy code")

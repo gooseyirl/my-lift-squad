@@ -7,9 +7,9 @@ name: Android build check
 on:
   push:
     branches: ['main', 'claude/**']
-    paths: ['android/**', '.github/workflows/android-build.yml']
+    paths: ['android/**', '.github/**']
   pull_request:
-    paths: ['android/**', '.github/workflows/android-build.yml']
+    paths: ['android/**', '.github/**']
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - uses: gradle/actions/setup-gradle@v5
 
@@ -36,6 +36,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace bundleRelease assembleRelease testDebugUnitTest
+
+      - name: Check R8 kept the Gson models
+        run: |
+          python3 .github/scripts/check_r8_keeps.py android/app/build/outputs/mapping/release/mapping.txt \
+            'com.gooseco.myliftsquad.ui.viewmodel.BackupData:version,squads,orphanedFavourites' \
+            'com.gooseco.myliftsquad.ui.viewmodel.BackupSquad:id,name,athletes' \
+            'com.gooseco.myliftsquad.data.db.Athlete:id,squadId,name,slug,bestTotal,isFavourite,dataSource'
 
       - name: Save the unsigned bundle and R8 mapping
         uses: actions/upload-artifact@v5
