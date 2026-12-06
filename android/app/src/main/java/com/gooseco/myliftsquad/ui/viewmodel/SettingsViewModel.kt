@@ -17,7 +17,9 @@ data class BackupSquad(val id: Int, val name: String, val athletes: List<Athlete
 data class BackupData(
     val version: Int = 1,
     val squads: List<BackupSquad>,
-    val orphanedFavourites: List<Athlete> = emptyList()
+    // Nullable: Gson skips Kotlin defaults, so backups made before this field
+    // existed come back with null here.
+    val orphanedFavourites: List<Athlete>? = emptyList()
 )
 
 enum class BackupStatus { Idle, Success, Error }
@@ -179,13 +181,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 db.athleteDao().insertAll(athletes)
 
                 // Restore orphaned favourites into the system squad
-                if (backup.orphanedFavourites.isNotEmpty()) {
+                val orphanedFavourites = backup.orphanedFavourites.orEmpty()
+                if (orphanedFavourites.isNotEmpty()) {
                     val systemSquad = db.squadDao().getSystemSquad()
                         ?: run {
                             val newId = db.squadDao().insert(Squad(name = "__system_favourites__", isSystem = true))
                             db.squadDao().getSystemSquad()!!
                         }
-                    val orphans = backup.orphanedFavourites.map { it.copy(squadId = systemSquad.id) }
+                    val orphans = orphanedFavourites.map { it.copy(squadId = systemSquad.id) }
                     db.athleteDao().insertAll(orphans)
                 }
 

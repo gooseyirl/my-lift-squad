@@ -30,7 +30,7 @@ class ShareApiService(
             val body = buildSquadJson(name, athletes).toString().toRequestBody(json)
             val request = Request.Builder().url("$baseUrl/squads").post(body).build()
             val response = client.newCall(request).execute()
-            val responseBody = response.body?.string() ?: throw Exception("Empty response")
+            val responseBody = response.body.string()
             if (!response.isSuccessful) throw Exception("Server error: ${response.code}")
             JSONObject(responseBody).getString("code")
         }
@@ -43,7 +43,7 @@ class ShareApiService(
                 .get().build()
             val response = client.newCall(request).execute()
             if (response.code == 404) return@withContext null
-            val responseBody = response.body?.string() ?: throw Exception("Empty response")
+            val responseBody = response.body.string()
             if (!response.isSuccessful) throw Exception("Server error: ${response.code}")
             parseSharedSquad(JSONObject(responseBody))
         }
@@ -62,7 +62,7 @@ class ShareApiService(
 
             val request = Request.Builder().url("$baseUrl/bundles").post(body).build()
             val response = client.newCall(request).execute()
-            val responseBody = response.body?.string() ?: throw Exception("Empty response")
+            val responseBody = response.body.string()
             if (!response.isSuccessful) throw Exception("Server error: ${response.code}")
             JSONObject(responseBody).getString("code")
         }
@@ -75,7 +75,7 @@ class ShareApiService(
                 .get().build()
             val response = client.newCall(request).execute()
             if (response.code == 404) return@withContext null
-            val responseBody = response.body?.string() ?: throw Exception("Empty response")
+            val responseBody = response.body.string()
             if (!response.isSuccessful) throw Exception("Server error: ${response.code}")
 
             val obj = JSONObject(responseBody)
