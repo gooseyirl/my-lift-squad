@@ -1,0 +1,57 @@
+# Moves a release that's already on Google Play (normally the internal track)
+# to production, without rebuilding. Google reviews it, then it goes live.
+#
+# Run it from GitHub: Actions tab > "Promote to production" > Run workflow.
+# Leave version code empty to promote the newest build on the source track.
+
+name: Promote to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      from_track:
+        description: Track the tested build is on
+        type: choice
+        options: [internal, alpha, beta]
+        default: internal
+      rollout:
+        description: "Percent of users who get it (100 = everyone; lower = staged rollout)"
+        type: choice
+        options: ['100', '50', '20', '10']
+        default: '100'
+      version_code:
+        description: "versionCode to promote (empty = newest on the source track)"
+        required: false
+        default: ''
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE_NAME: com.gooseco.myliftsquad
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - run: pip install --quiet google-auth requests
+
+      - name: Promote to production
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python3 .github/scripts/play_promote.py "$PACKAGE_NAME" \
+            "${{ inputs.from_track }}" production "${{ inputs.rollout }}" "${{ inputs.version_code }}"
