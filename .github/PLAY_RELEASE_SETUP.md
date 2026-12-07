@@ -13,6 +13,13 @@ and upload them in Play Console yourself. This needs only the four
 `ANDROID_*` secrets (plus the AdMob ones where listed below), not
 `PLAY_SERVICE_ACCOUNT_JSON`.
 
+## Promote a tested build to production
+
+**Actions > Promote to production > Run workflow** moves the newest build on
+the internal track to production (no rebuild, so the versionCode stays the
+same). Pick a rollout percentage below 100 for a staged rollout. Google
+reviews the release before it goes live. Needs only `PLAY_SERVICE_ACCOUNT_JSON`.
+
 ## Releasing (every time)
 
 1. Bump `versionCode` (and `versionName`) in `android/app/build.gradle*`,
