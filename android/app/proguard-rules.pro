@@ -21,3 +21,10 @@
 -keep class * extends androidx.room.RoomDatabase
 -keep @androidx.room.Entity class *
 -keep @androidx.room.Dao class *
+
+# ML Kit code scanner (share-code QR scanning). Its components are looked up
+# by reflection; R8 in AGP 9 optimised one away, so GmsBarcodeScanning.getClient
+# crashed with a NullPointerException on every launch of 2.6.0 (15).
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_code_scanner.** { *; }
+-keep class com.google.android.gms.internal.mlkit_common.** { *; }
