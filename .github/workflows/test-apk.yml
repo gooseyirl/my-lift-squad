@@ -78,11 +78,24 @@ jobs:
             -Pandroid.injected.signing.key.password=testpass
           cp app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/$APP_SLUG-test.apk"
 
+      - name: Save the APK with the run
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-apk-${{ github.run_number }}
+          path: ${{ env.APP_SLUG }}-test.apk
+
+      # Replaces the APK on the existing release rather than deleting and
+      # re-creating it, so the install link never goes missing. (The tag stays
+      # where it was first made; the notes say which commit the APK is from.)
       - name: Publish as the "Test build" pre-release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete test-build --yes --cleanup-tag || true
-          gh release create test-build "$APP_SLUG-test.apk" \
-            --prerelease --target "$GITHUB_SHA" --title "Test build" \
-            --notes "Test APK from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7}, built $(date -u '+%Y-%m-%d %H:%M UTC'). Installs as $APP_NAME Test, next to the Play version."
+          NOTES="Test APK from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7}, built $(date -u '+%Y-%m-%d %H:%M UTC'). Installs as $APP_NAME Test, next to the Play version."
+          if gh release view test-build >/dev/null 2>&1; then
+            gh release upload test-build "$APP_SLUG-test.apk" --clobber
+            gh release edit test-build --notes "$NOTES" --prerelease
+          else
+            gh release create test-build "$APP_SLUG-test.apk" \
+              --prerelease --target "$GITHUB_SHA" --title "Test build" --notes "$NOTES"
+          fi
