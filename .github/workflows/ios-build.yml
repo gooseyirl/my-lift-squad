@@ -112,8 +112,12 @@ jobs:
             sips -s format jpeg -s formatOptions 70 --resampleWidth 430 "shots/$name.png" --out "shots/$name.jpg" >/dev/null
             echo "SHOT $name $(base64 -i "shots/$name.jpg" | tr -d '\n')"
           }
-          for scene in $IOS_SCENES; do
-            shot "$scene" "$IOS_DEMO_ARG" "$scene"
+          # Each scene is "name", or "name:value,-Flag,value" for extra launch arguments.
+          for token in $IOS_SCENES; do
+            name=${token%%:*}; rest=${token#*:}
+            [ "$rest" = "$token" ] && rest=$name
+            IFS=, read -r -a args <<< "$rest"
+            shot "$name" "$IOS_DEMO_ARG" "${args[@]}"
           done
 
       - uses: actions/upload-artifact@v4

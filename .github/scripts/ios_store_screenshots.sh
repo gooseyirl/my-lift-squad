@@ -9,7 +9,9 @@
 set -euo pipefail
 BUNDLE=$IOS_BUNDLE_ID
 SCENES=$IOS_STORE_SHOTS
-FIRST_SCENE=${SCENES%% *}; FIRST_SCENE=${FIRST_SCENE#*:}
+# The store scenes may use their own launch argument (IOS_STORE_ARG).
+ARG=${IOS_STORE_ARG:-$IOS_DEMO_ARG}
+FIRST_SCENE=${SCENES%% *}; FIRST_SCENE=${FIRST_SCENE#*:}; FIRST_SCENE=${FIRST_SCENE%%,*}
 export SHOT_COUNT=$(echo $SCENES | wc -w)
 mkdir -p work
 
@@ -49,11 +51,12 @@ for kind in ${IOS_DEVICES:-iphone}; do
     xcrun simctl install booted "$APP"
     rm -rf "work/$kind"; mkdir -p "work/$kind"
     # Let the status bar override and the first launch settle.
-    xcrun simctl launch booted "$BUNDLE" "$IOS_DEMO_ARG" "$FIRST_SCENE" >/dev/null; sleep 5
+    xcrun simctl launch booted "$BUNDLE" "$ARG" "$FIRST_SCENE" >/dev/null; sleep 5
     for pair in $SCENES; do
-      file=${pair%%:*}; scene=${pair#*:}
+      # file:scene, or file:scene,-Flag,value for extra launch arguments
+      file=${pair%%:*}; IFS=, read -r -a args <<< "${pair#*:}"
       xcrun simctl terminate booted "$BUNDLE" 2>/dev/null || true
-      xcrun simctl launch booted "$BUNDLE" "$IOS_DEMO_ARG" "$scene" >/dev/null
+      xcrun simctl launch booted "$BUNDLE" "$ARG" "${args[@]}" >/dev/null
       sleep 6
       xcrun simctl io booted screenshot --type=png "work/$kind/$file.png" 2>/dev/null
     done
