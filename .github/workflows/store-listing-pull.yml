@@ -33,15 +33,14 @@ jobs:
       - name: App settings
         run: bash .github/scripts/load_app_env.sh
 
-      # On a push (this file changed) it only fills in a repo that has no
-      # listing yet; once the repo has one, the repo is the source of truth.
-      - name: Already have a listing?
+      # On a push (this file changed) it only fills in a listing the repo
+      # doesn't have yet; once it has one, the repo is the source of truth.
+      - name: Already have the listings?
         if: github.event_name == 'push'
         run: |
-          if [ -d android/play/listing ] || [ -d ios/app-store ]; then
-            echo "::notice::The repo already has its store listing; run this by hand to copy the live one in again."
-            echo "SKIP_PULL=true" >> "$GITHUB_ENV"
-          fi
+          if [ -d android/play/listing ]; then echo "SKIP_PLAY=true" >> "$GITHUB_ENV"; fi
+          if [ -d ios/app-store ]; then echo "SKIP_IOS=true" >> "$GITHUB_ENV"; fi
+          echo "::notice::On a push only missing listings are copied in; run this by hand to copy the live ones in again."
 
       - uses: actions/setup-python@v6
         with:
@@ -50,7 +49,7 @@ jobs:
       - run: pip install --quiet google-auth requests pillow pyjwt cryptography
 
       - name: Google Play listing
-        if: hashFiles('android/**') != '' && env.SKIP_PULL != 'true'
+        if: hashFiles('android/**') != '' && env.SKIP_PLAY != 'true'
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -60,7 +59,7 @@ jobs:
           python3 .github/scripts/play_listing.py "$PACKAGE_NAME" android/play --pull
 
       - name: App Store listing
-        if: env.IOS_BUNDLE_ID != '' && env.SKIP_PULL != 'true'
+        if: env.IOS_BUNDLE_ID != '' && env.SKIP_IOS != 'true'
         env:
           KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
           ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
@@ -85,7 +84,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Commit to the branch
-        if: always() && env.SKIP_PULL != 'true'
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
