@@ -8,9 +8,9 @@ name: Android build check
 on:
   push:
     branches: ['main', 'claude/**']
-    paths: ['android/**', '.github/workflows/android-build.yml', '.github/scripts/app_build_checks.sh']
+    paths: ['android/**', 'shared/**', '.github/workflows/android-build.yml', '.github/scripts/app_build_checks.sh']
   pull_request:
-    paths: ['android/**', '.github/workflows/android-build.yml', '.github/scripts/app_build_checks.sh']
+    paths: ['android/**', 'shared/**', '.github/workflows/android-build.yml', '.github/scripts/app_build_checks.sh']
   workflow_dispatch:
 
 permissions:

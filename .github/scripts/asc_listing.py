@@ -16,7 +16,8 @@ Env: KEY_ID, ISSUER, KEY_PATH; categories from ASC_PRIMARY_CATEGORY,
 ASC_PRIMARY_SUBCATEGORIES (space separated, games only) and
 ASC_SECONDARY_CATEGORY (see .github/app.env). Needs PyJWT, cryptography.
 Prints no secrets.
-Not covered by Apple's API: App Privacy answers and pricing.
+Optional LISTING_DIR/price.txt: price in euros (Ireland as base territory).
+Not covered by Apple's API: App Privacy answers.
 """
 import hashlib, json, os, pathlib, sys, time, urllib.error, urllib.parse, urllib.request
 
@@ -105,6 +106,31 @@ if age and age.get("data"):
     if call("PATCH", f"/v1/ageRatingDeclarations/{age['data']['id']}", {"data": {"type": "ageRatingDeclarations", "id": age["data"]["id"], "attributes": attrs}}, soft=True) is not None:
         print("Age rating: all none (4+)")
 
+# Price: LISTING_DIR/price.txt holds the price in euros for Ireland (the base
+# territory); Apple sets the matching price in every other country.
+price_file = listing / "price.txt"
+if price_file.exists():
+    want = price_file.read_text().strip()
+    points, url = [], f"/v1/apps/{app}/appPricePoints?filter[territory]=IRL&limit=200"
+    while url:
+        page = call("GET", url)
+        points += page["data"]
+        url = page.get("links", {}).get("next")
+    point = next((p for p in points if float(p["attributes"]["customerPrice"]) == float(want)), None)
+    if point is None:
+        sys.exit(f"::error::No App Store price point of EUR {want} in Ireland")
+    sched = call("POST", "/v1/appPriceSchedules", {
+        "data": {"type": "appPriceSchedules", "relationships": {
+            "app": {"data": {"type": "apps", "id": app}},
+            "baseTerritory": {"data": {"type": "territories", "id": "IRL"}},
+            "manualPrices": {"data": [{"type": "appPrices", "id": "${price1}"}]},
+        }},
+        "included": [{"type": "appPrices", "id": "${price1}", "attributes": {"startDate": None},
+                      "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": point["id"]}}}}],
+    }, soft=True)
+    if sched is not None:
+        print(f"Price: EUR {want} (Ireland), matching prices elsewhere")
+
 # The version being prepared: reuse an editable one (renaming it), or make it.
 editable = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY")
 versions = call("GET", f"/v1/apps/{app}/appStoreVersions?filter[platform]=IOS&limit=50")["data"]
@@ -157,4 +183,4 @@ for loc in call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocaliz
             print(f"  {display} {f.name}")
 
 print("Done." if not warnings else f"Done, with {len(warnings)} warning(s) above.")
-print("Still by hand in App Store Connect: App Privacy answers and pricing.")
+print("Still by hand in App Store Connect: App Privacy answers; a paid app also needs the Paid Apps Agreement.")

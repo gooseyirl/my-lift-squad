@@ -23,7 +23,7 @@ improved, copy it to every repo unchanged.
 
 | Workflow | When | What |
 |---|---|---|
-| iOS build check | every push / PR | unit tests, Release device build, `IOS_SCENES` as `SHOT` lines |
+| iOS build check | every push / PR | unit tests, Release device build (+ `app_ios_checks.sh`), `IOS_SCENES` as `SHOT` lines |
 | iOS App Store screenshots | by hand / scene changes | 6.9" iPhone (and 13" iPad) sets, committed to `ios/screenshots/` |
 | iOS App Store upload | by hand | archive, sign, upload; build number = run number |
 | iOS App Store listing | by hand | text from `ios/app-store/`, screenshots, categories, age rating |

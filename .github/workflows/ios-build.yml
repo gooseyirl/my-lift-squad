@@ -3,6 +3,9 @@
 # demo scenes ($IOS_SCENES in .github/app.env). Cloud
 # sessions can't download artifacts, so each screenshot is also printed to
 # the log as a base64 JPEG on a line starting "SHOT <name> ".
+# App-specific extra checks go in .github/scripts/app_ios_checks.sh (run from
+# the repo root after the builds; the Release app is under
+# ios/build/release/Build/Products/Release-iphoneos/).
 
 name: iOS build check
 
@@ -10,9 +13,9 @@ on:
   workflow_dispatch:
   push:
     branches: ['main', 'claude/**']
-    paths: ['ios/**', '.github/workflows/ios-build.yml', '.github/app.env']
+    paths: ['ios/**', 'shared/**', '.github/workflows/ios-build.yml', '.github/app.env', '.github/scripts/app_ios_checks.sh']
   pull_request:
-    paths: ['ios/**', '.github/workflows/ios-build.yml', '.github/app.env']
+    paths: ['ios/**', 'shared/**', '.github/workflows/ios-build.yml', '.github/app.env', '.github/scripts/app_ios_checks.sh']
 
 concurrency:
   group: ios-build-${{ github.ref }}
@@ -92,6 +95,10 @@ jobs:
           xcodebuild build -project "$IOS_PROJECT" -scheme "$IOS_SCHEME" -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath build/release \
             CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -100
+
+      - name: App-specific checks
+        if: hashFiles('.github/scripts/app_ios_checks.sh') != ''
+        run: bash .github/scripts/app_ios_checks.sh
 
       - name: Screenshots
         working-directory: ios
