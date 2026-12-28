@@ -28,6 +28,15 @@ check() {
 dump() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
   adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
+  # A busy emulator sometimes puts "<app> isn't responding" (often the
+  # launcher) over the app: tap Wait and look again.
+  if grep -q "isn't responding" ui.xml 2>/dev/null && P=$(python3 .github/scripts/ui_find.py ui.xml text Wait); then
+    echo "Dismissing a system \"isn't responding\" dialog"
+    adb shell input tap $P
+    sleep 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
+  fi
 }
 # tap_text "Start" taps the first view whose text (or description) starts with it.
 tap_text() {
@@ -49,6 +58,7 @@ launch() {
   adb logcat -c
   adb shell am start -W -n "$(component)" || true
   sleep "${1:-8}"
+  dump
 }
 
 adb shell settings put global window_animation_scale 0
