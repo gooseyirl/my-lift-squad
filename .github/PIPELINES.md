@@ -27,6 +27,7 @@ improved, copy it to every repo unchanged.
 | iOS App Store screenshots | by hand / scene changes | 6.9" iPhone (and 13" iPad) sets, committed to `ios/screenshots/` |
 | iOS App Store upload | by hand | archive, sign, upload; build number = run number |
 | iOS App Store listing | by hand | text from `ios/app-store/`, screenshots, categories, age rating |
+| iOS review demo video | by hand / `v*` tags | App Review (Guideline 2.1) video: `ReviewDemoUITests` on the newest iPhone Pro Max, from the Home Screen; checks H.264, 20 to 35 s, under 100 MB; `review-demo` artifact with `ios/app-review-notes.txt` |
 
 ## Demo scenes
 
@@ -34,6 +35,18 @@ Debug builds open straight on a screen with fixed content, for screenshots:
 Android with `am start ... --es demo <scene>` (or an `open_scene` function in
 `.github/scripts/app_scene.sh`), iOS with the launch argument
 `$IOS_DEMO_ARG <scene>`. Release builds ignore both.
+
+## App Review demo video (iOS)
+
+Each iOS app has a UI test target with `ReviewDemoUITests` (its own
+`ReviewDemo` scheme, set by `IOS_REVIEW_DEMO_SCHEME` if named otherwise) that
+presses Home, taps the app icon and plays through the core screens and
+Settings. `bash .github/scripts/record_ios_review_demo.sh` records it locally
+to `ios/review-demo.mp4` (gitignored); the optional
+`.github/scripts/app_review_demo.sh` hook seeds defaults so every run is the
+same. `ios/app-review-notes.txt` answers Apple's standard review questions
+(purpose, access, external services, regions, regulated content, purchases)
+for App Review Information > Notes.
 
 ## Secrets (per repo)
 
