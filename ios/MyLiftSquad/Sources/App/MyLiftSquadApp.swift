@@ -49,8 +49,9 @@ struct MyLiftSquadApp: App {
 enum Demo {
     static let scene: String? = {
         #if DEBUG
-        let args = ProcessInfo.processInfo.arguments
-        if let i = args.firstIndex(of: "-MLSDemo"), i + 1 < args.count { return args[i + 1] }
+        // `-MLSDemo <scene>` on launch, or the MLSDemo default (set by the
+        // review demo hook, since that launch is a tap on the Home Screen icon).
+        if let scene = UserDefaults.standard.string(forKey: "MLSDemo") { return scene }
         #endif
         return nil
     }()

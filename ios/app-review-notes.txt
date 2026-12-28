@@ -1,0 +1,11 @@
+My Lift Squad lets powerlifters and coaches follow their training partners' competition results: build squads of lifters and see their best squat, bench, deadlift and total (rated 4+).
+
+Setup and access: no account, login or setup is needed. Open the app, tap the menu button, New Squad, then add lifters by searching their name. A demo video is attached (it uses made-up example lifters).
+
+External services and data: lifter results are looked up from OpenPowerlifting (openpowerlifting.org), a public, open database of powerlifting meet results. Squads are stored only on the device. Sharing a squad is optional: it uploads the squad name and lifter IDs to the app's own server (myliftsquad-api.gooseyirl.workers.dev) to make a share code that expires after 30 days. No accounts, analytics, ads or personal data. The camera is used only to scan a share QR code, when the user chooses to.
+
+Regional differences: none. The app is identical in all regions.
+
+Regulated industry or protected third-party content: none. Competition results come from OpenPowerlifting's public open data; no images, media or licensed content.
+
+In-App Purchases: one optional, one-time "Support Developer" purchase (com.gooseco.myliftsquad.support_developer). The app is free and every feature works without it.

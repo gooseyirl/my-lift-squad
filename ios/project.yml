@@ -28,6 +28,23 @@ targets:
         SWIFT_VERSION: "6.0"
         TARGETED_DEVICE_FAMILY: "1"
 
+  # The App Review demo video (ReviewDemoUITests), run only by the ReviewDemo scheme.
+  MyLiftSquadUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: MyLiftSquadUITests
+    dependencies:
+      - target: MyLiftSquad
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: com.gooseco.myliftsquad.uitests
+        INFOPLIST_FILE: ""
+        GENERATE_INFOPLIST_FILE: YES
+
   MyLiftSquad:
     type: application
     platform: iOS
@@ -70,3 +87,32 @@ targets:
             openpowerlifting.org:
               NSIncludesSubdomains: true
               NSExceptionAllowsInsecureHTTPLoads: false
+
+schemes:
+  # Written out because a shared scheme stops Xcode making these two itself.
+  MyLiftSquad:
+    build:
+      targets:
+        MyLiftSquad: all
+    test:
+      config: Debug
+      targets:
+        - MyLiftSquadTests
+  MyLiftSquadTests:
+    build:
+      targets:
+        MyLiftSquadTests: [test]
+    test:
+      config: Debug
+      targets:
+        - MyLiftSquadTests
+  # The App Review demo video only (.github/scripts/record_ios_review_demo.sh).
+  ReviewDemo:
+    build:
+      targets:
+        MyLiftSquad: all
+        MyLiftSquadUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - MyLiftSquadUITests

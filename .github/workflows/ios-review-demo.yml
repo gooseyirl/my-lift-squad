@@ -1,0 +1,32 @@
+# Records the App Review demo video (Guideline 2.1): the ReviewDemoUITests
+# flow on the newest iPhone Pro Max simulator, launched from the Home Screen.
+# Checks it is H.264, 20 to 35 seconds and under 100 MB, and attaches it as
+# the review-demo artifact, ready to give App Store Connect if Apple asks.
+# Same file in every iOS app repo; values come from .github/app.env and the
+# optional .github/scripts/app_review_demo.sh hook. See .github/PIPELINES.md.
+
+name: iOS review demo video
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  record:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        run: command -v ffprobe >/dev/null || brew install ffmpeg
+      - name: Record
+        run: bash .github/scripts/record_ios_review_demo.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-demo
+          path: |
+            ios/review-demo.mp4
+            ios/app-review-notes.txt
+          if-no-files-found: warn
