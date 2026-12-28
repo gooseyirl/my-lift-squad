@@ -281,6 +281,7 @@ struct SquadsView: View {
                         .clipShape(Circle())
                         .shadow(radius: 4)
                 }
+                .accessibilityLabel(showFABMenu ? "Close menu" : "Menu")
             }
             .padding()
             } // end if !vm.isSelecting

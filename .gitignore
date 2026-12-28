@@ -25,4 +25,7 @@ backend/.wrangler/
 # Xcode
 *.xcuserstate
 xcuserdata/
+# App Review demo video (record_ios_review_demo.sh); CI keeps it as an artifact
+ios/review-demo.mp4
+ios/build/
 DerivedData/

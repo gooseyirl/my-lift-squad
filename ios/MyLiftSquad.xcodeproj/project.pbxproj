@@ -11,11 +11,11 @@
 		08B4B681822B85A17DEBE66A /* Athlete.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7FA511A4050ADABC799C838 /* Athlete.swift */; };
 		0AD14F0D7D636C26CB75FC01 /* SquadDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77132CA125AC38719E254C09 /* SquadDetailView.swift */; };
 		1944D1C6779864A99991D8FC /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90FD5FA4F30AE985F53E7421 /* AppTheme.swift */; };
+		1A131C3E54312B1D7B3F107E /* HistoryFetchGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC9EF42CE51ABDB1B5CC13CC /* HistoryFetchGuard.swift */; };
 		1C134E2AFBD1504F5A8205BE /* SearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA54A7F4AFE1E304AB6B17F /* SearchViewModel.swift */; };
 		33E2AEEC8DE2FC8198F532E4 /* Quotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEE016F439CB81B36B772F58 /* Quotes.swift */; };
 		388DA6015DD89FC3E9E5B808 /* CompetitionEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0149F8071235573CC0B9020C /* CompetitionEntry.swift */; };
 		453C796F05B45380F9A6C75E /* BackupModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5968D96416CBBA2C1D3553A9 /* BackupModels.swift */; };
-		C56E4CB218274218B83EA483D3293B5A /* HistoryFetchGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3C6C077CD7B466F9723E2C37E51A416 /* HistoryFetchGuard.swift */; };
 		4A1836A3B73B144DFED363CE /* OplModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF75DD4387FC39FC137DC9E9 /* OplModels.swift */; };
 		56E9C6307D9E538BD621FE21 /* ShareApiServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C36A9903774CDA144E0D7953 /* ShareApiServiceTests.swift */; };
 		57B154ADD7CFD90C1372BF5F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C7451EA7632DEF5C348F4B73 /* Assets.xcassets */; };
@@ -28,6 +28,7 @@
 		9F6542F4DF89A7CFE91BA7A7 /* StoreKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 506E7633A5AF1BBF7DF6559E /* StoreKitManager.swift */; };
 		A1426F4FD2BF34BEFD0DF7D8 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 160D1CB055D2C58756287CFF /* SettingsViewModel.swift */; };
 		AB7B1F3C467ED786F8A3E78A /* Squad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84024A53DF1AF223D15A837A /* Squad.swift */; };
+		BC1304B041E15C0F3572F559 /* ReviewDemoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51B1931CE97839A1D0CE7163 /* ReviewDemoUITests.swift */; };
 		C9EDCB4DAE277E8F73E70B57 /* SearchAthleteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32894700EF07689F737B5FA4 /* SearchAthleteView.swift */; };
 		CB6266A1DD9A3AFBC48E8E33 /* AthleteDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8FB77174F6365B2841A6252 /* AthleteDetailSheet.swift */; };
 		D6BDD4BE8DE76BAF6A65C9D5 /* PrCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6325A7AAA831F7758E191384 /* PrCalculatorTests.swift */; };
@@ -49,6 +50,13 @@
 			remoteGlobalIDString = D07118625497CFF88F30A77B;
 			remoteInfo = MyLiftSquad;
 		};
+		344219F55F2EC0BEBBA180C6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 72B52FCE698034AAB4071050 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D07118625497CFF88F30A77B;
+			remoteInfo = MyLiftSquad;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -63,8 +71,9 @@
 		42B68F5D442E40C614FAE4D5 /* MyLiftSquad.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MyLiftSquad.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		467F209273E7F322AA35E327 /* OplApiServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OplApiServiceTests.swift; sourceTree = "<group>"; };
 		506E7633A5AF1BBF7DF6559E /* StoreKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreKitManager.swift; sourceTree = "<group>"; };
+		51B1931CE97839A1D0CE7163 /* ReviewDemoUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewDemoUITests.swift; sourceTree = "<group>"; };
 		5968D96416CBBA2C1D3553A9 /* BackupModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupModels.swift; sourceTree = "<group>"; };
-		B3C6C077CD7B466F9723E2C37E51A416 /* HistoryFetchGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryFetchGuard.swift; sourceTree = "<group>"; };
+		60D7D5ABE6A6DB6B11EB70E7 /* MyLiftSquadUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MyLiftSquadUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		62E37F3AA209CAC97785668E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		6325A7AAA831F7758E191384 /* PrCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrCalculatorTests.swift; sourceTree = "<group>"; };
 		74E07FDBF48B0C9D3A6F277B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -82,6 +91,7 @@
 		BFA54A7F4AFE1E304AB6B17F /* SearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchViewModel.swift; sourceTree = "<group>"; };
 		C36A9903774CDA144E0D7953 /* ShareApiServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareApiServiceTests.swift; sourceTree = "<group>"; };
 		C7451EA7632DEF5C348F4B73 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		CC9EF42CE51ABDB1B5CC13CC /* HistoryFetchGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryFetchGuard.swift; sourceTree = "<group>"; };
 		D1D99F297E684DE7A14D8DC5 /* PrCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrCalculator.swift; sourceTree = "<group>"; };
 		D436D4BEA65FEFAE9FB46451 /* OplCsvParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OplCsvParserTests.swift; sourceTree = "<group>"; };
 		E8FB77174F6365B2841A6252 /* AthleteDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthleteDetailSheet.swift; sourceTree = "<group>"; };
@@ -118,7 +128,7 @@
 			isa = PBXGroup;
 			children = (
 				5968D96416CBBA2C1D3553A9 /* BackupModels.swift */,
-				B3C6C077CD7B466F9723E2C37E51A416 /* HistoryFetchGuard.swift */,
+				CC9EF42CE51ABDB1B5CC13CC /* HistoryFetchGuard.swift */,
 				D1D99F297E684DE7A14D8DC5 /* PrCalculator.swift */,
 				BEE016F439CB81B36B772F58 /* Quotes.swift */,
 				506E7633A5AF1BBF7DF6559E /* StoreKitManager.swift */,
@@ -192,6 +202,7 @@
 			children = (
 				42B68F5D442E40C614FAE4D5 /* MyLiftSquad.app */,
 				ECE05C36BCF41F760E2202A1 /* MyLiftSquadTests.xctest */,
+				60D7D5ABE6A6DB6B11EB70E7 /* MyLiftSquadUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -209,6 +220,14 @@
 			path = MyLiftSquadTests;
 			sourceTree = "<group>";
 		};
+		EFC041D2395D324A365A5A04 /* MyLiftSquadUITests */ = {
+			isa = PBXGroup;
+			children = (
+				51B1931CE97839A1D0CE7163 /* ReviewDemoUITests.swift */,
+			);
+			path = MyLiftSquadUITests;
+			sourceTree = "<group>";
+		};
 		F4A592D573035A87C7DF4AC4 /* DB */ = {
 			isa = PBXGroup;
 			children = (
@@ -223,6 +242,7 @@
 			isa = PBXGroup;
 			children = (
 				DE7C37A5855C9672E86374D1 /* MyLiftSquadTests */,
+				EFC041D2395D324A365A5A04 /* MyLiftSquadUITests */,
 				7A6FD0327EB76ACA7D7A3313 /* Resources */,
 				7DB16BA1CBA5EC18FA8FE332 /* Sources */,
 				D9EDF2499EC3C1F3515086C5 /* Products */,
@@ -258,6 +278,24 @@
 			productReference = ECE05C36BCF41F760E2202A1 /* MyLiftSquadTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		863433D247E4AB70DCA9B90B /* MyLiftSquadUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 297DFE4CCDE3D217143D8F9B /* Build configuration list for PBXNativeTarget "MyLiftSquadUITests" */;
+			buildPhases = (
+				6C17D0C3540A1B807693AAB2 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DF8BA099D19D1FE5F1A13B17 /* PBXTargetDependency */,
+			);
+			name = MyLiftSquadUITests;
+			packageProductDependencies = (
+			);
+			productName = MyLiftSquadUITests;
+			productReference = 60D7D5ABE6A6DB6B11EB70E7 /* MyLiftSquadUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		D07118625497CFF88F30A77B /* MyLiftSquad */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = D659D23E5351C124243C33BA /* Build configuration list for PBXNativeTarget "MyLiftSquad" */;
@@ -288,6 +326,10 @@
 					03A60E8564B3C4F57B2EF17E = {
 						DevelopmentTeam = RG72PZGLF9;
 					};
+					863433D247E4AB70DCA9B90B = {
+						DevelopmentTeam = RG72PZGLF9;
+						TestTargetID = D07118625497CFF88F30A77B;
+					};
 					D07118625497CFF88F30A77B = {
 						DevelopmentTeam = RG72PZGLF9;
 					};
@@ -309,6 +351,7 @@
 			targets = (
 				D07118625497CFF88F30A77B /* MyLiftSquad */,
 				03A60E8564B3C4F57B2EF17E /* MyLiftSquadTests */,
+				863433D247E4AB70DCA9B90B /* MyLiftSquadUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -325,6 +368,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		6C17D0C3540A1B807693AAB2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BC1304B041E15C0F3572F559 /* ReviewDemoUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7185B454760FFB4F21B33CED /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -334,8 +385,8 @@
 				CB6266A1DD9A3AFBC48E8E33 /* AthleteDetailSheet.swift in Sources */,
 				453C796F05B45380F9A6C75E /* BackupModels.swift in Sources */,
 				388DA6015DD89FC3E9E5B808 /* CompetitionEntry.swift in Sources */,
-				C56E4CB218274218B83EA483D3293B5A /* HistoryFetchGuard.swift in Sources */,
 				E478CA63C9C092B890EA22BC /* ContentView.swift in Sources */,
+				1A131C3E54312B1D7B3F107E /* HistoryFetchGuard.swift in Sources */,
 				E79BB299EB7673235F7F0409 /* MyLiftSquadApp.swift in Sources */,
 				FB99AAF908CB4DF1D3588028 /* OplApiService.swift in Sources */,
 				4A1836A3B73B144DFED363CE /* OplModels.swift in Sources */,
@@ -377,6 +428,11 @@
 			isa = PBXTargetDependency;
 			target = D07118625497CFF88F30A77B /* MyLiftSquad */;
 			targetProxy = 16957589305F42294F3EB331 /* PBXContainerItemProxy */;
+		};
+		DF8BA099D19D1FE5F1A13B17 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D07118625497CFF88F30A77B /* MyLiftSquad */;
+			targetProxy = 344219F55F2EC0BEBBA180C6 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -466,6 +522,26 @@
 			};
 			name = Release;
 		};
+		84B432AF4FFEEE4B3658F088 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.gooseco.myliftsquad.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = MyLiftSquad;
+			};
+			name = Debug;
+		};
 		8659DF13DB5A3D4F45789BBE /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -521,6 +597,26 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
+		};
+		CA5C64397DF5CF769A3A2E5B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.gooseco.myliftsquad.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = MyLiftSquad;
+			};
+			name = Release;
 		};
 		E65799E12C9EF928D2FF027A /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -591,6 +687,15 @@
 			buildConfigurations = (
 				8659DF13DB5A3D4F45789BBE /* Debug */,
 				69175B7EEA6EE3CA15611854 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		297DFE4CCDE3D217143D8F9B /* Build configuration list for PBXNativeTarget "MyLiftSquadUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				84B432AF4FFEEE4B3658F088 /* Debug */,
+				CA5C64397DF5CF769A3A2E5B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
