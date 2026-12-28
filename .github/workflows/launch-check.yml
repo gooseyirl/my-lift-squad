@@ -1,14 +1,23 @@
-# Opens the R8 release build on an emulator, both as an upgrade from the
-# previous Play version and as a fresh install, and prints any crash with the
-# stack trace de-obfuscated.
+# Installs the R8 release build on an emulator, opens it, runs the app's own
+# steps (.github/scripts/app_launch_steps.sh, if there is one), relaunches it,
+# and prints any crash with the stack trace de-obfuscated. Screenshots go in
+# the log as "SHOT" lines and in the run's artifact. Run it before promoting a
+# release: unit tests and the build check don't catch R8 crashes.
+# "Upgrade from" (a git tag or commit of an older release) also installs that
+# version first and checks the new one opens over its data.
 
 name: Release launch check
 
 on:
   workflow_dispatch:
+    inputs:
+      upgrade_from:
+        description: "Older release to upgrade from (git tag or commit; empty = fresh install only)"
+        required: false
+        default: ''
   push:
     branches: ['claude/**']
-    paths: ['android/**', '.github/workflows/launch-check.yml', '.github/scripts/launch_check.sh']
+    paths: ['android/**', '.github/workflows/launch-check.yml', '.github/scripts/launch_check.sh', '.github/scripts/app_launch_steps.sh']
 
 permissions:
   contents: read
@@ -22,24 +31,32 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
       - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
 
-      - name: Test signing key (same for both builds so the upgrade installs)
+      - name: Throwaway signing key (the same for both builds, so the upgrade installs)
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/test.jks" -storepass testpass -keypass testpass \
             -alias test -keyalg RSA -keysize 2048 -validity 1000 -dname "CN=test"
           echo "SIGN=-Pandroid.injected.signing.store.file=$RUNNER_TEMP/test.jks -Pandroid.injected.signing.store.password=testpass -Pandroid.injected.signing.key.alias=test -Pandroid.injected.signing.key.password=testpass" >> "$GITHUB_ENV"
 
-      - name: Build previous release (2.5.2)
+      - name: Build the older release
+        if: inputs.upgrade_from != ''
+        env:
+          OLD: ${{ inputs.upgrade_from }}
         run: |
-          git worktree add "$RUNNER_TEMP/old" a4da198
+          git worktree add "$RUNNER_TEMP/old" "$OLD"
           cd "$RUNNER_TEMP/old/android"
-          sed -i '/org.gradle.java.home/d' gradle.properties
+          sed -i '/org.gradle.java.home/d' gradle.properties || true
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease $SIGN
           cp app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/old.apk"
@@ -50,7 +67,10 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease $SIGN
           cp app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/new.apk"
-          cp app/build/outputs/mapping/release/mapping.txt "$GITHUB_WORKSPACE/mapping.txt"
+          cp app/build/outputs/mapping/release/mapping.txt "$GITHUB_WORKSPACE/mapping.txt" || touch "$GITHUB_WORKSPACE/mapping.txt"
+
+      - name: Pillow (shrinks screenshots for the log)
+        run: python3 -m pip install --quiet --user --break-system-packages pillow || python3 -m pip install --quiet --user pillow || true
 
       - name: Enable KVM
         run: |
@@ -64,8 +84,17 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
+          profile: pixel_6
           disable-animations: true
-          script: .github/scripts/launch_check.sh
+          script: bash .github/scripts/launch_check.sh
+
+      - name: Save screenshots
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: launch-screenshots-${{ github.run_number }}
+          path: screenshots/
+          if-no-files-found: ignore
 
       - name: De-obfuscate crash
         if: always()
