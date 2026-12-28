@@ -1,0 +1,12 @@
+My Lift Squad is a companion app for powerlifting fans and coaches. Build squads of athletes you're following at a competition and instantly see their SBD bests and full competition history — all sourced
+from OpenPowerlifting.
+
+Features:
+• Group athletes into named squads
+• Search any athlete from the OpenPowerlifting database
+• See Squat, Bench, and Deadlift PRs at a glance
+• Full competition history for every athlete
+• Star up to 3 favourites for quick access on the home screen
+• Backup and restore your squads
+
+Data is sourced from OpenPowerlifting. My Lift Squad is not affiliated with OpenPowerlifting, OpenIPF, or LiftingCast.

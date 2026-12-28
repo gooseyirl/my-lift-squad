@@ -1,0 +1,6 @@
+{
+ "primaryCategory": "SPORTS",
+ "primarySubcategoryOne": "",
+ "primarySubcategoryTwo": "",
+ "secondaryCategory": "HEALTH_AND_FITNESS"
+}
