@@ -39,7 +39,11 @@ jobs:
 
       # On pushes this only checks the files against Play's limits.
       - name: Check listing files
-        run: python3 .github/scripts/play_listing.py "$PACKAGE_NAME" android/play --check
+        run: |
+          if [ ! -d android/play/listing ] && [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "::notice::No android/play/listing yet. Run \"Pull store listings\" to copy the live listing in."; exit 0
+          fi
+          python3 .github/scripts/play_listing.py "$PACKAGE_NAME" android/play --check
 
       - name: Upload to Google Play
         if: github.event_name == 'workflow_dispatch'
