@@ -1,0 +1,86 @@
+# Takes the Play Store phone screenshots ($ANDROID_STORE_SHOTS in .github/app.env)
+# from the real app on an emulator and commits them to android/play/screenshots/phone/ on the branch it ran on.
+# "Update Play store listing" uploads them. Run it after visual changes; the
+# run's artifact also has them, with the icon and feature graphic, to download.
+
+name: Store screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/store-screenshots.yml', '.github/scripts/store_screenshots.sh', '.github/scripts/android_scenes.sh', '.github/scripts/app_scene.sh', '.github/app.env', 'android/**/Demo*.kt']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: store-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
+
+      - name: Build the debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/app-debug.apk"
+
+      - name: Pillow
+        run: python3 -m pip install --quiet --user --break-system-packages pillow || python3 -m pip install --quiet --user pillow
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Take screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/scripts/store_screenshots.sh
+
+      - name: Save screenshots
+        uses: actions/upload-artifact@v5
+        with:
+          name: store-screenshots-${{ github.run_number }}
+          path: |
+            android/play/screenshots/phone/
+            android/play/*.png
+            android/play/listing/
+
+      - name: Commit screenshots to the branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A android/play/screenshots/phone
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Update Play Store screenshots"
+          # The branch may have moved on while the emulator ran.
+          git pull --rebase --depth=50 origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

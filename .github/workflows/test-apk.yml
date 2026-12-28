@@ -1,0 +1,101 @@
+# Builds an installable APK for trying the app on a phone, and attaches it to
+# a GitHub pre-release called "Test build" (tag test-build), replacing the
+# previous one. Open the release page on the phone and tap the APK to install.
+#
+# It's the R8 release build as a separate app, "<name> Test" (<package>.test,
+# from -PtestBuild=true in android/app/build.gradle), so it installs next to
+# the Google Play version. It's signed with a test key kept in the Actions
+# cache (made once, never the Play key), so a new test build installs over the
+# last one. If the cache ever expires a new key is made and the old test app
+# has to be uninstalled once.
+
+name: Test APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main', 'claude/**']
+    paths: ['android/**', '.github/workflows/test-apk.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
+
+      - name: Restore the test signing key
+        id: testkey
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/${{ env.TEST_KEY_NAME }}
+          key: ${{ env.TEST_KEY_NAME }}-v1
+
+      - name: Make the test signing key
+        if: steps.testkey.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/"$TEST_KEY_NAME"
+          keytool -genkeypair -keystore ~/"$TEST_KEY_NAME"/test.jks -storepass testpass -keypass testpass \
+            -alias test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=$APP_NAME test"
+
+      - name: Save the test signing key
+        if: steps.testkey.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/${{ env.TEST_KEY_NAME }}
+          key: ${{ env.TEST_KEY_NAME }}-v1
+
+      - name: Build the release APK with the test key
+        working-directory: android
+        run: |
+          cp ~/"$TEST_KEY_NAME"/test.jks "$RUNNER_TEMP/test.jks"
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease -PtestBuild=true \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/test.jks" \
+            -Pandroid.injected.signing.store.password=testpass \
+            -Pandroid.injected.signing.key.alias=test \
+            -Pandroid.injected.signing.key.password=testpass
+          cp app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/$APP_SLUG-test.apk"
+
+      - name: Save the APK with the run
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-apk-${{ github.run_number }}
+          path: ${{ env.APP_SLUG }}-test.apk
+
+      # Replaces the APK on the existing release rather than deleting and
+      # re-creating it, so the install link never goes missing. (The tag stays
+      # where it was first made; the notes say which commit the APK is from.)
+      - name: Publish as the "Test build" pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="Test APK from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7}, built $(date -u '+%Y-%m-%d %H:%M UTC'). Installs as $APP_NAME Test, next to the Play version."
+          if gh release view test-build >/dev/null 2>&1; then
+            gh release upload test-build "$APP_SLUG-test.apk" --clobber
+            gh release edit test-build --notes "$NOTES" --prerelease
+          else
+            gh release create test-build "$APP_SLUG-test.apk" \
+              --prerelease --target "$GITHUB_SHA" --title "Test build" --notes "$NOTES"
+          fi

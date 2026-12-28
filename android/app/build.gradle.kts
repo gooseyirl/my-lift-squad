@@ -21,6 +21,15 @@ android {
         versionCode = 16
         versionName = "2.6.1"
 
+        manifestPlaceholders["appLabel"] = "@string/app_name"
+
+        // -PtestBuild=true (the Test APK workflow): a separate app, "My Lift
+        // Squad Test", that installs next to the Google Play version.
+        if (providers.gradleProperty("testBuild").orNull == "true") {
+            applicationIdSuffix = ".test"
+            manifestPlaceholders["appLabel"] = "My Lift Squad Test"
+        }
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

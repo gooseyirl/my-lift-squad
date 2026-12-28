@@ -1,0 +1,66 @@
+# Pushes the App Store listing from the repo to App Store Connect: name,
+# subtitle, privacy URL, categories, age rating, description, keywords,
+# promotional text, support URL (ios/app-store/) and the screenshots
+# (ios/screenshots/iphone/ and ipad/), for the version given. Categories and
+# the age rating come from .github/app.env. Also attaches all of it
+# as the "app-store-listing" artifact for anyone setting the store up by hand.
+# Apple's API doesn't cover App Privacy answers or pricing.
+
+name: iOS App Store listing
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, exactly as in App Store Connect (e.g. 0.1.0)
+        required: true
+        default: ''
+      push:
+        description: Push to App Store Connect (off = only build the artifact)
+        type: boolean
+        default: true
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-store-listing
+          path: |
+            ios/app-store/
+            ios/screenshots/
+
+      - name: Check secrets
+        if: inputs.push
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+          P8: ${{ secrets.APPSTORE_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$KEY_ID" ] || missing="$missing APPSTORE_KEY_ID"
+          [ -n "$ISSUER" ] || missing="$missing APPSTORE_ISSUER_ID"
+          [ -n "$P8" ] || missing="$missing APPSTORE_KEY_P8"
+          if [ -n "$missing" ]; then echo "::error::Missing repo secrets:$missing"; exit 1; fi
+
+      - name: Push the listing
+        if: inputs.push
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+          P8: ${{ secrets.APPSTORE_KEY_P8 }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$P8" > "$RUNNER_TEMP/keys/key.p8"
+          export KEY_PATH="$RUNNER_TEMP/keys/key.p8"
+          pip install --quiet pyjwt cryptography
+          python3 .github/scripts/asc_listing.py "$IOS_BUNDLE_ID" "$VERSION" ios/app-store ios/screenshots/iphone
+          rm -rf "$RUNNER_TEMP/keys"

@@ -1,0 +1,57 @@
+# Uploads the store listing kept in android/play/ to Google Play: title, short
+# and full description (android/play/listing/<language>/), the 512px icon,
+# the feature graphic and the phone screenshots (android/play/screenshots/phone/).
+#
+# Run it from GitHub: Actions tab > "Update Play store listing" > Run workflow.
+# The app must already exist in Play Console. Needs PLAY_SERVICE_ACCOUNT_JSON.
+# "Pull store listings" copies the live listing into the repo first.
+
+name: Update Play store listing
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main', 'claude/**']
+    paths: ['android/play/**', '.github/scripts/play_listing.py', '.github/workflows/play-listing.yml']
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      # On pushes this only checks the files against Play's limits.
+      - name: Check listing files
+        run: |
+          if [ ! -d android/play/listing ] && [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "::notice::No android/play/listing yet. Run \"Pull store listings\" to copy the live listing in."; exit 0
+          fi
+          python3 .github/scripts/play_listing.py "$PACKAGE_NAME" android/play --check
+
+      - name: Upload to Google Play
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::Repository secret PLAY_SERVICE_ACCOUNT_JSON is not set. See .github/PLAY_RELEASE_SETUP.md"; exit 1
+          fi
+          pip install --quiet google-auth requests pillow
+          python3 .github/scripts/play_listing.py "$PACKAGE_NAME" android/play

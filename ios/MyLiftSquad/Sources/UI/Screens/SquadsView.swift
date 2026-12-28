@@ -11,6 +11,7 @@ struct SquadsView: View {
     @State private var showDeleteConfirm = false
     @State private var showDeleteSelectedConfirm = false
     @State private var showSupportAlert = false
+    @State private var demoApplied = false
     private let store = StoreKitManager.shared
 
     var body: some View {
@@ -143,6 +144,11 @@ struct SquadsView: View {
                 viewModel = SquadsViewModel(modelContext: modelContext)
             }
             viewModel?.loadData()
+            if !demoApplied, let scene = Demo.scene {
+                demoApplied = true
+                if scene == "squad" { navigatingToSquad = viewModel?.squads.first { $0.name == Demo.mainSquad } }
+                if scene == "settings" { navigateToSettings = true }
+            }
         }
         .onChange(of: navigatingToSquad) { _, newValue in
             if newValue == nil { viewModel?.loadData() }

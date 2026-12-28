@@ -1,0 +1,74 @@
+# Takes the App Store screenshots ($IOS_STORE_SHOTS in .github/app.env;
+# 6.9"/6.7" iPhone, and 13" iPad if IOS_DEVICES has ipad, portrait) from the
+# real app in the iOS Simulator and commits them to ios/screenshots/<device>/
+# on the branch it ran on.
+# Run it after visual changes. Each screenshot is also printed to the log as
+# a small base64 JPEG on a line starting "SHOT ".
+
+name: iOS App Store screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/ios-store-screenshots.yml', '.github/scripts/ios_store_screenshots.sh', '.github/scripts/ios_store_check.py', '.github/app.env', 'ios/**/Demo*.swift']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-store-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
+
+      - name: Choose Xcode
+        run: |
+          set -euo pipefail
+          LATEST=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$LATEST"
+          xcodebuild -version
+          MAJOR=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
+          [ "$MAJOR" -ge 27 ] || { echo "::error::Newest Xcode here is $MAJOR; Xcode 27 or later is required"; exit 1; }
+
+      - name: Pillow
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow
+          echo "PY=$RUNNER_TEMP/venv/bin/python" >> "$GITHUB_ENV"
+
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build -project "$IOS_PROJECT" -scheme "$IOS_SCHEME" -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -50
+          echo "APP=$(ls -d "$PWD"/build/dd/Build/Products/Debug-iphonesimulator/*.app | head -1)" >> "$GITHUB_ENV"
+
+      - name: Take screenshots
+        run: bash .github/scripts/ios_store_screenshots.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-store-screenshots-${{ github.run_number }}
+          path: ios/screenshots/
+
+      - name: Commit screenshots to the branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ios/screenshots
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Update App Store screenshots"
+          # The branch may have moved on while the simulator ran.
+          git pull --rebase --depth=50 origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

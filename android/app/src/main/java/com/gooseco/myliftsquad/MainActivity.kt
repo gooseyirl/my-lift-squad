@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +47,8 @@ class MainActivity : ComponentActivity() {
         OplSourcePreference.load(this)
         MetricPreference.load(this)
         SecondaryMetricPreference.load(this)
+        val demo = Demo.scene(this, intent)
+        if (demo != null) Demo.setUp(this, demo)
 
         isDonatedState.value = BillingManager.isDonated(this)
         billingManager = BillingManager(this) {
@@ -64,7 +67,8 @@ class MainActivity : ComponentActivity() {
                     MyLiftSquadNavGraph(
                         isDonated = isDonated,
                         quote = quote,
-                        onSupportDeveloper = { billingManager.launchPurchaseFlow() }
+                        onSupportDeveloper = { billingManager.launchPurchaseFlow() },
+                        demoRoute = Demo.route(demo)
                     )
                 }
             }
@@ -83,9 +87,13 @@ class MainActivity : ComponentActivity() {
 fun MyLiftSquadNavGraph(
     isDonated: Boolean,
     quote: String,
-    onSupportDeveloper: () -> Unit
+    onSupportDeveloper: () -> Unit,
+    demoRoute: String? = null
 ) {
     val navController = rememberNavController()
+    if (demoRoute != null) {
+        LaunchedEffect(Unit) { navController.navigate(demoRoute) }
+    }
 
     NavHost(
         navController = navController,

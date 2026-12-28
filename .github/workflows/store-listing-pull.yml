@@ -1,0 +1,95 @@
+# Copies the live store listings into the repo and commits them to the branch
+# it ran on: Google Play text, icon and feature graphic (android/play/), and,
+# when the app is on iOS too, the App Store text (ios/app-store/). The live
+# screenshots go to android/play/screenshots/live/ and ios/screenshots/live-*/
+# for comparison; the uploads use the ones the screenshot workflows make. Run it once before editing
+# the listing in the repo, or whenever the stores were changed by hand.
+# It changes nothing on the stores.
+
+name: Pull store listings
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/store-listing-pull.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: store-listing-pull-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
+
+      # On a push (this file changed) it only fills in a listing the repo
+      # doesn't have yet; once it has one, the repo is the source of truth.
+      - name: Already have the listings?
+        if: github.event_name == 'push'
+        run: |
+          if [ -d android/play/listing ]; then echo "SKIP_PLAY=true" >> "$GITHUB_ENV"; fi
+          if [ -d ios/app-store ]; then echo "SKIP_IOS=true" >> "$GITHUB_ENV"; fi
+          echo "::notice::On a push only missing listings are copied in; run this by hand to copy the live ones in again."
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - run: pip install --quiet google-auth requests pillow pyjwt cryptography
+
+      - name: Google Play listing
+        if: hashFiles('android/**') != '' && env.SKIP_PLAY != 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::Repository secret PLAY_SERVICE_ACCOUNT_JSON is not set. See .github/PLAY_RELEASE_SETUP.md"; exit 1
+          fi
+          python3 .github/scripts/play_listing.py "$PACKAGE_NAME" android/play --pull
+
+      - name: App Store listing
+        if: env.IOS_BUNDLE_ID != '' && env.SKIP_IOS != 'true'
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+          P8: ${{ secrets.APPSTORE_KEY_P8 }}
+        run: |
+          if [ -z "$KEY_ID" ] || [ -z "$ISSUER" ] || [ -z "$P8" ]; then
+            echo "::error::Repo secrets APPSTORE_KEY_ID, APPSTORE_ISSUER_ID and APPSTORE_KEY_P8 are needed. See .github/PIPELINES.md"; exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$P8" > "$RUNNER_TEMP/keys/key.p8"
+          KEY_PATH="$RUNNER_TEMP/keys/key.p8" python3 .github/scripts/asc_pull.py "$IOS_BUNDLE_ID" ios/app-store ios/screenshots
+          rm -rf "$RUNNER_TEMP/keys"
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: store-listings-${{ github.run_number }}
+          path: |
+            android/play/
+            ios/app-store/
+            ios/screenshots/
+          if-no-files-found: ignore
+
+      - name: Commit to the branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for d in android/play ios/app-store ios/screenshots; do if [ -e "$d" ]; then git add -A "$d"; fi; done
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Copy the live store listings into the repo"
+          git pull --rebase --depth=50 origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

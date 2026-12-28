@@ -1,15 +1,16 @@
-# Checks that the Android app still builds a release App Bundle (R8 on) for every
-# push and pull request. The bundle is unsigned: signing and the Play upload
-# happen in the release workflow, which uses the repository secrets.
+# Checks that the Android app still builds a release App Bundle (R8 on) and
+# that the unit tests pass, for every push and pull request. The bundle is
+# unsigned: signing and the Play upload happen in "Release to Google Play".
+# App-specific extra checks go in .github/scripts/app_build_checks.sh.
 
 name: Android build check
 
 on:
   push:
     branches: ['main', 'claude/**']
-    paths: ['android/**', '.github/**']
+    paths: ['android/**', '.github/workflows/android-build.yml', '.github/scripts/app_build_checks.sh']
   pull_request:
-    paths: ['android/**', '.github/**']
+    paths: ['android/**', '.github/workflows/android-build.yml', '.github/scripts/app_build_checks.sh']
   workflow_dispatch:
 
 permissions:
@@ -22,7 +23,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: 0   # tags too, for apps that take their version from git tags
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
 
       - uses: actions/setup-java@v5
         with:
@@ -30,6 +34,11 @@ jobs:
           java-version: '21'
 
       - uses: gradle/actions/setup-gradle@v5
+        with:
+          # By default only main writes the Gradle cache, so branch builds
+          # re-download every dependency and sometimes hit Maven Central's
+          # rate limit (HTTP 429). Let branch builds save their own cache too.
+          cache-read-only: false
 
       - name: Build release bundle and APK (unsigned), run unit tests
         working-directory: android
@@ -37,12 +46,9 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace bundleRelease assembleRelease testDebugUnitTest
 
-      - name: Check R8 kept the Gson models
-        run: |
-          python3 .github/scripts/check_r8_keeps.py android/app/build/outputs/mapping/release/mapping.txt \
-            'com.gooseco.myliftsquad.ui.viewmodel.BackupData:version,squads,orphanedFavourites' \
-            'com.gooseco.myliftsquad.ui.viewmodel.BackupSquad:id,name,athletes' \
-            'com.gooseco.myliftsquad.data.db.Athlete:id,squadId,name,slug,bestTotal,isFavourite,dataSource'
+      - name: App-specific checks
+        if: hashFiles('.github/scripts/app_build_checks.sh') != ''
+        run: bash .github/scripts/app_build_checks.sh
 
       - name: Save the unsigned bundle and R8 mapping
         uses: actions/upload-artifact@v5
